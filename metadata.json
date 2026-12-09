@@ -1,0 +1,6 @@
+{
+  "name": "Wave Studio",
+  "description": "Avee Player style mobile-first audio visualizer with circular spectrum, circular logo, neon captions, multi-mode backgrounds, and video/PNG export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

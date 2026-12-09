@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ka"><head><meta charset="utf-8"><title>WAVE STUDIO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0b0b10;--pn:#12121a;--ln:#2a2838;--tx:#f1ecff;--mu:#8a84a3;--ac:#ff2d75;--c2:#19e3ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b0b10;color:var(--tx);font:14px/1.35 "Avenir Next","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+#app{display:flex;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden;max-width:900px;margin:auto}
+#stage{position:relative;background:#000;flex:none;height:42dvh;margin:6px 8px;border:2px solid #2a2838;border-radius:12px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+#top{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0b0b10;border-bottom:1px solid var(--ln);position:relative}#top b{letter-spacing:.08em;color:var(--ac)}#top button{min-height:36px;padding:4px 12px}
+#mn{position:absolute;top:100%;right:8px;z-index:9;background:#14141d;border:1px solid var(--ln);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:190px;box-shadow:0 8px 24px #000a}#mn[hidden]{display:none}
+#tr button,#tr .fb{min-height:36px;padding:4px 10px}#sk{-webkit-appearance:none;appearance:none;height:4px;background:#2a2838;border-radius:2px}#sk::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ac)}#sk::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--ac)}
+canvas{touch-action:none;display:block}
+#tr{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--pn);border-bottom:1px solid var(--ln)}
+button,.fb{background:#2e2842;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px 11px;font:inherit;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--c2);outline-offset:1px}
+button.p{background:var(--ac);border-color:var(--ac);color:#1a0610;font-weight:700}
+.fb input{display:none}
+#sw{flex:1;position:relative;padding:12px 0}
+#sw input{width:100%;margin:0;accent-color:var(--ac)}
+#tk{position:absolute;left:0;right:0;bottom:-6px;height:6px;pointer-events:none}
+#tk i{position:absolute;width:3px;height:6px;background:var(--c2);border-radius:2px}
+#tm{color:var(--mu);font-variant-numeric:tabular-nums;min-width:84px;text-align:right}
+.tb{display:flex;background:var(--pn);border-bottom:1px solid var(--ln)}
+.tb button{flex:1;border:0;border-radius:0;background:none;color:var(--mu)}
+.tb button.on{color:var(--tx);box-shadow:inset 0 -3px var(--ac)}
+#pn{flex:1;min-height:0;overflow-y:auto;padding:10px 10px 80px;background:#0b0b10}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.li{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;margin-bottom:6px;background:var(--pn)}
+.li.on{border-color:var(--ac)}
+.li button{padding:2px 8px;min-height:30px}
+label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;margin-bottom:10px;color:var(--mu)}label input[type=range]{order:3;flex:0 0 100%}
+label input[type=range]{accent-color:var(--c2);width:100%}
+label input[type=text],#pname{background:#14111d;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px;flex:1 0 100%;font:inherit}
+input[type=color]{flex:0 0 100%;height:40px;border:1px solid var(--ln);background:none;border-radius:8px}
+h4{margin:12px 0 6px;font-size:14px}
+input[type=range]{height:32px}select{background:#14111d;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px;font:inherit;min-height:44px;flex:0 0 100%}.ar{display:flex;gap:6px}.ar button{padding:4px 9px;min-height:32px;font-size:12px;background:#000a;backdrop-filter:blur(4px)}.li.off span:first-child{opacity:.45}.li span:first-child{display:flex;align-items:center;gap:8px}.sw{display:flex;gap:8px;flex-wrap:wrap}.sw b{width:34px;height:34px;border-radius:50%;border:2px solid var(--ln);cursor:pointer}
+@media(max-width:600px){input,textarea{font-size:16px}#tm{min-width:70px;font-size:12px}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:#1a1228;padding:8px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head><body>
+<div id="app">
+<div id="top"><b>WAVE</b><span style="flex:1"></span><button id="bAR" onclick="cycAR()" aria-label="პროპორცია">▭ 16:9</button><button onclick="menu('P')" aria-label="პრესეტები">✦</button><button onclick="menu('E')" aria-label="ექსპორტი">⬇</button><div id="mn" hidden></div></div>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="tr">
+<button class="p" id="pl" aria-label="Play">▶</button>
+<div id="sw"><input type="range" id="sk" min="0" max="100" step="0.01" value="0" aria-label="Timeline"><div id="tk"></div></div>
+<span id="tm">0:00 / 0:00</span>
+<label class="fb" style="display:block;margin:0">♪ მუსიკა<input type="file" id="af" accept="audio/*"></label>
+</div>
+<div class="tb"><button data-t="L">ფენები</button><button data-t="I">პარამეტრები</button><button data-t="E">ეფექტები</button><button data-t="P">პროექტი</button></div>
+<div id="pn"></div>
+</div>
+<audio id="au" preload="auto"></audio>
+<input type="file" id="pf" accept=".json,application/json" hidden>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),ctx=cv.getContext('2d'),au=$('#au');let W=1280,H=720;
+function fit(){const s=$('#stage'),r=Math.min(s.clientWidth/W,s.clientHeight/H);cv.style.width=W*r+'px';cv.style.height=H*r+'px'}
+function setAR(w,h){W=w;H=h;cv.width=W;cv.height=H;fit()}
+addEventListener('resize',fit);cv.width=W;cv.height=H;
+let AC,an,dest,fd=new Uint8Array(512),td=new Uint8Array(1024).fill(128),layers=[],sel=null,uid=1,tab='L',audioBlob=null,exporting=null;
+const fx={glow:.4,shake:.3,hue:0,vig:.4,flash:.2};
+const T={bars:'ბარები',wave:'ტალღა',circle:'წრიული სპექტრი',logo:'ლოგო',particles:'ნაწილაკები',text:'ტექსტი',image:'სურათი',bg:'ფონი'};
+const KEYS=['x','y','op','rot','s'],TAU=Math.PI*2;
+const base={x:.5,y:.5,w:.8,h:.4,rot:0,op:1,s:1,sens:1,color:'#ff4f8b',color2:'#3fd0e0'};
+const cur=()=>layers.find(l=>l.id===sel),now=()=>au.currentTime||0;
+const fmt=t=>{t=Math.max(0,t||0);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function mk(type,o={}){const l={id:uid++,type,kf:[],text:'WAVE',size:120,blend:'source-over',vis:true,mode:'out',blur:0,shake:0,spin:.3,...base,...o};layers.push(l);sel=l.id;return l}
+
+/* audio */
+function initAudio(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();an=AC.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.78;
+const s=AC.createMediaElementSource(au);dest=AC.createMediaStreamDestination();s.connect(an);an.connect(AC.destination);an.connect(dest)}
+function setAudio(f){audioBlob=f;au.src=URL.createObjectURL(f)}
+$('#af').onchange=e=>{const f=e.target.files[0];if(f){setAudio(f);toast(f.name)}};
+async function toggle(){if(!au.src)return toast('ჯერ აირჩიე მუსიკა');initAudio();await AC.resume();au.paused?au.play():au.pause()}
+$('#pl').onclick=toggle;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();toggle()}});
+au.onloadedmetadata=()=>{$('#sk').max=au.duration;ticks()};
+au.onplay=()=>$('#pl').textContent='❚❚';au.onpause=()=>$('#pl').textContent='▶';
+$('#sk').oninput=e=>{au.currentTime=+e.target.value};
+
+/* keyframes */
+function P(l,t){const k=l.kf,o={};KEYS.forEach(q=>o[q]=l[q]);if(!k.length)return o;
+if(t<=k[0].t)return{...k[0]};const z=k[k.length-1];if(t>=z.t)return{...z};
+for(let i=0;i<k.length-1;i++)if(t>=k[i].t&&t<k[i+1].t){const a=k[i],b=k[i+1],f=(t-a.t)/(b.t-a.t);KEYS.forEach(q=>o[q]=a[q]+(b[q]-a[q])*f);break}return o}
+function upsert(l,t){let k=l.kf.find(q=>Math.abs(q.t-t)<.05);if(!k){k={...P(l,t),t};l.kf.push(k);l.kf.sort((a,b)=>a.t-b.t)}return k}
+function setP(l,key,v){if(KEYS.includes(key)&&l.kf.length){upsert(l,now())[key]=v;ticks()}else l[key]=v}
+function ticks(){const l=cur(),d=au.duration||0;$('#tk').innerHTML=l&&d?l.kf.map(k=>`<i style="left:${k.t/d*100}%"></i>`).join(''):''}
+
+/* render */
+function drawL(l,t,bass){const p=P(l,t),w=l.w*W,h=l.h*H;ctx.save();
+if(l.type==='bg'){const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,l.color);g.addColorStop(1,l.color2);ctx.globalAlpha=p.op;ctx.fillStyle=g;ctx.fillRect(-40,-40,W+80,H+80);if(l._img&&l._img.naturalWidth){const im=l._img,f=Math.max(W/im.naturalWidth,H/im.naturalHeight)*(1.06+bass*.06*(l.zoom??1)*l.sens),sk=(l.shake||0)*bass*30;if(l.blur)ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+`blur(${l.blur}px)`;ctx.drawImage(im,(W-im.naturalWidth*f)/2+(Math.random()-.5)*sk,(H-im.naturalHeight*f)/2+(Math.random()-.5)*sk,im.naturalWidth*f,im.naturalHeight*f)}ctx.fillStyle=`rgba(0,0,0,${l.dim||0})`;ctx.fillRect(-40,-40,W+80,H+80);ctx.fillStyle=`rgba(255,255,255,${bass*.07*l.sens})`;ctx.fillRect(-40,-40,W+80,H+80);ctx.restore();return}
+ctx.translate(p.x*W,p.y*H);ctx.rotate(p.rot*Math.PI/180);ctx.scale(p.s,p.s);ctx.globalAlpha=p.op;ctx.globalCompositeOperation=l.blend||'source-over';
+if(fx.glow){ctx.shadowColor=l.color;ctx.shadowBlur=fx.glow*40}
+if(l.type==='bars'){const n=48,bw=w/n,g=ctx.createLinearGradient(0,h/2,0,-h/2);g.addColorStop(0,l.color);g.addColorStop(1,l.color2);ctx.fillStyle=g;
+for(let i=0;i<n;i++){const v=Math.min(1,fd[Math.floor(Math.pow(i/n,1.6)*fd.length*.7)]/255*l.sens),bh=Math.max(5,v*h);ctx.beginPath();ctx.roundRect?ctx.roundRect(-w/2+i*bw+2,h/2-bh,bw-4,bh,4):ctx.rect(-w/2+i*bw+2,h/2-bh,bw-4,bh);ctx.fill()}}
+else if(l.type==='wave'){const g=ctx.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,l.color);g.addColorStop(1,l.color2);ctx.strokeStyle=g;ctx.lineWidth=5;ctx.lineJoin='round';ctx.beginPath();
+for(let j=0;j<=256;j++){const y=(td[j*4]-128)/128*h/2*l.sens,x=-w/2+j/256*w;j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+else if(l.type==='circle'){const r=Math.min(w,h)/2*.6,n=72;ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle=l.color;
+for(let i=0;i<n;i++){const v=Math.min(1,fd[Math.floor(Math.pow(i/n,1.5)*fd.length*.6)]/255*l.sens),a=i/n*TAU-Math.PI/2+t*(l.spin||0),L=6+v*r*.8,m=l.mode||'out',s0=m==='in'?r-L:r,s1=m==='in'?r:r+L;ctx.beginPath();ctx.moveTo(Math.cos(a)*s0,Math.sin(a)*s0);ctx.lineTo(Math.cos(a)*s1,Math.sin(a)*s1);if(m==='mirror'){ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);ctx.lineTo(Math.cos(a)*(r-L),Math.sin(a)*(r-L))}ctx.stroke()}
+ctx.strokeStyle=l.color2;ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r*(1-.06+bass*.1*l.sens),0,TAU);ctx.stroke()}
+else if(l.type==='particles'){const ps=l._p||(l._p=[]),n=Math.floor(bass*6*l.sens);
+for(let i=0;i<n&&ps.length<400;i++){const a=Math.random()*TAU,v=2+Math.random()*5*(bass+.3);ps.push({x:(Math.random()-.5)*w*.2,y:(Math.random()-.5)*h*.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,r:2+Math.random()*5})}
+for(let i=ps.length-1;i>=0;i--){const q=ps[i];q.x+=q.vx;q.y+=q.vy;q.life-=.012;if(q.life<=0){ps.splice(i,1);continue}ctx.globalAlpha=p.op*q.life;ctx.fillStyle=i%2?l.color:l.color2;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,TAU);ctx.fill()}}
+else if(l.type==='text'){ctx.font=`800 ${l.size*(1+bass*.15*l.sens)}px "Avenir Next","Segoe UI",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle=l.color2;ctx.lineJoin='round';ctx.strokeText(l.text,0,0);ctx.fillStyle=l.color;ctx.fillText(l.text,0,0)}
+else if(l.type==='logo'){const R=Math.min(w,h)/2*(1+bass*.15*l.sens);ctx.save();ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.clip();ctx.rotate(t*(l.spin||0));if(l._img&&l._img.naturalWidth){const im=l._img,f=2*R/Math.min(im.naturalWidth,im.naturalHeight);ctx.drawImage(im,-im.naturalWidth*f/2,-im.naturalHeight*f/2,im.naturalWidth*f,im.naturalHeight*f)}else{ctx.fillStyle=l.color;ctx.fillRect(-R,-R,2*R,2*R)}ctx.restore();ctx.lineWidth=l.ring??5;ctx.strokeStyle=l.color2;ctx.shadowColor=l.color2;ctx.shadowBlur=(l.ring??5)*4;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.stroke()}
+else if(l.type==='image'&&l._img&&l._img.complete&&l._img.naturalWidth){const im=l._img,f=Math.min(w/im.naturalWidth,h/im.naturalHeight)*(1+bass*.08*l.sens);ctx.drawImage(im,-im.naturalWidth*f/2,-im.naturalHeight*f/2,im.naturalWidth*f,im.naturalHeight*f)}
+ctx.restore()}
+function render(){const t=now();if(an){an.getByteFrequencyData(fd);an.getByteTimeDomainData(td)}
+let bass=0;for(let i=0;i<6;i++)bass+=fd[i];bass/=1530;
+ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+const sh=fx.shake*bass*bass*40;ctx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
+if(fx.hue)ctx.filter=`hue-rotate(${(t*fx.hue*20)%360}deg)`;
+layers.forEach(l=>l.vis!==false&&drawL(l,t,bass));ctx.filter='none';ctx.restore();
+if(fx.vig){const g=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${fx.vig})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+if(fx.flash){ctx.fillStyle=`rgba(255,255,255,${fx.flash*Math.max(0,bass-.7)*1.6})`;ctx.fillRect(0,0,W,H)}}
+function loop(){render();const d=au.duration||0;if(document.activeElement!==$('#sk'))$('#sk').value=now();$('#tm').textContent=fmt(now())+' / '+fmt(d);requestAnimationFrame(loop)}
+
+/* layers + ui */
+function addL(k){const o={};if(k==='bars')Object.assign(o,{y:.75,h:.4,w:.9});if(k==='wave')Object.assign(o,{y:.4,h:.3,w:.85});if(k==='circle')Object.assign(o,{h:.6,w:.6});if(k==='logo')Object.assign(o,{h:.28,w:.28});if(k==='particles')Object.assign(o,{w:.6,h:.6});if(k==='text')Object.assign(o,{text:'WAVE',size:110,color:'#ffffff'});if(k==='bg')Object.assign(o,{color:'#1a0b3d',color2:'#0b1b3a'});
+const l=mk(k,o);if(k==='image'||k==='logo'){imgPick(l)}ui();ticks()}
+function imgPick(l){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{l.src=r.result;l._img=new Image();l._img.src=l.src;ui()};r.readAsDataURL(f)};i.click()}
+function selL(id){sel=id;tab='I';ui();ticks()}
+function del(id){layers=layers.filter(l=>l.id!==id);if(sel===id)sel=layers.length?layers[layers.length-1].id:null;ui();ticks()}
+function mv(id,d){const i=layers.findIndex(l=>l.id===id),j=i+d;if(j<0||j>=layers.length)return;[layers[i],layers[j]]=[layers[j],layers[i]];ui()}
+function ch(k,v){const l=cur();if(l){setP(l,k,+v);const o=event.target.nextElementSibling;if(o)o.textContent=(+v).toFixed(2)}}
+function chs(k,v){const l=cur();if(l){l[k]=v;const o=event&&event.target&&event.target.nextElementSibling;if(o&&o.tagName==='SPAN'&&typeof v==='number')o.textContent=v.toFixed(2)}}
+function chf(k,v){fx[k]=+v;event.target.nextElementSibling.textContent=(+v).toFixed(2)}
+function addKf(){const l=cur();if(!l)return;upsert(l,now());ticks();ui();toast('კადრი დაემატა '+fmt(now()))}
+function clrKf(){const l=cur();if(l){l.kf=[];ticks();ui()}}
+const sl=(l,k,lab,mn,mx,st)=>`<label>${lab}<input type="range" min="${mn}" max="${mx}" step="${st}" value="${P(l,now())[k]??l[k]}" oninput="ch('${k}',this.value)"><span>${(+(P(l,now())[k]??l[k])).toFixed(2)}</span></label>`;
+function ui(){document.querySelectorAll('.tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const p=$('#pn'),l=cur();
+if(tab==='L'){p.innerHTML=`<div class="row"><button class="p" onclick="up('logo')">ლოგოს ატვირთვა</button><button class="p" onclick="up('bg')">ფონის ატვირთვა</button></div><div class="row">${Object.keys(T).map(k=>`<button onclick="addL('${k}')">+ ${T[k]}</button>`).join('')}</div>`+
+[...layers].reverse().map(q=>`<div class="li ${q.id===sel?'on':''} ${q.vis===false?'off':''}" onclick="selL(${q.id})"><span><button onclick="event.stopPropagation();vis(${q.id})" aria-label="გამოჩენა/დამალვა">${q.vis===false?'◌':'◉'}</button>${T[q.type]}${q.type==='text'?' · '+q.text:''}${q.kf.length?' ◆'+q.kf.length:''}</span><span><button onclick="event.stopPropagation();mv(${q.id},1)">↑</button> <button onclick="event.stopPropagation();mv(${q.id},-1)">↓</button> <button onclick="event.stopPropagation();del(${q.id})">✕</button></span></div>`).join('')||'<p>დაამატე პირველი ფენა ზემოთ.</p>'}
+else if(tab==='I'){if(!l){p.innerHTML='<p>აირჩიე ფენა.</p>';return}
+p.innerHTML=`<h4>${T[l.type]}</h4>`+(l.type==='text'?`<label>ტექსტი<input type="text" value="${l.text.replace(/"/g,'&quot;')}" oninput="chs('text',this.value)"></label><label>ზომა<input type="range" min="20" max="400" step="1" value="${l.size}" oninput="chs('size',+this.value)"><span></span></label>`:'')+
+(l.type==='image'?`<div class="row"><button onclick="imgPick(cur())">სურათის არჩევა გალერეიდან</button></div>`:'')+(l.type==='bg'?`<div class="row"><button onclick="imgPick(cur())">ფონის ატვირთვა</button><button onclick="cur()._img=null;cur().src=null;ui()">სურათის წაშლა</button></div>`:'')+
+(l.type!=='bg'?sl(l,'x','X',0,1,.01)+sl(l,'y','Y',0,1,.01)+sl(l,'s','მასშტაბი',.2,3,.01)+sl(l,'rot','ბრუნვა',-180,180,1)+(l.type!=='text'&&l.type!=='image'?'':'')+`<label>სიგანე<input type="range" min=".1" max="1" step=".01" value="${l.w}" oninput="chs('w',+this.value)"><span></span></label><label>სიმაღლე<input type="range" min=".05" max="1" step=".01" value="${l.h}" oninput="chs('h',+this.value)"><span></span></label>`:'')+
+sl(l,'op','გამჭვირვალობა',0,1,.01)+`<label>ბასზე რეაქცია<input type="range" min="0" max="3" step=".05" value="${l.sens}" oninput="chs('sens',+this.value)"><span></span></label>`+(l.type==='logo'?`<div class="row"><button class="p" onclick="imgPick(cur())">ლოგოს ატვირთვა</button></div><label>რგოლის სისქე (ფერი 2)<input type="range" min="0" max="30" step="1" value="${l.ring??5}" oninput="chs('ring',+this.value)"><span></span></label><label>ნელი ტრიალი<input type="range" min="-2" max="2" step=".05" value="${l.spin||0}" oninput="chs('spin',+this.value)"><span></span></label>`:'')+(l.type==='circle'?`<label>რეჟიმი<select onchange="chs('mode',this.value)">${[['out','გარე'],['in','შიდა'],['mirror','სარკისებრი']].map(([v,n])=>`<option value="${v}"${(l.mode||'out')===v?' selected':''}>${n}</option>`).join('')}</select></label><label>ტრიალი<input type="range" min="-2" max="2" step=".05" value="${l.spin||0}" oninput="chs('spin',+this.value)"><span></span></label>`:'')+(l.type==='bg'?`<label>დაბინდვა<input type="range" min="0" max="30" step="1" value="${l.blur||0}" oninput="chs('blur',+this.value)"><span></span></label><label>რხევა ბასზე<input type="range" min="0" max="3" step=".05" value="${l.shake||0}" oninput="chs('shake',+this.value)"><span></span></label><label>ჩაბნელება<input type="range" min="0" max=".9" step=".01" value="${l.dim||0}" oninput="chs('dim',+this.value)"><span></span></label><label>ზუმი ბასზე<input type="range" min="0" max="3" step=".05" value="${l.zoom??1}" oninput="chs('zoom',+this.value)"><span></span></label><label>ვინიეტა<input type="range" min="0" max="1" step=".01" value="${fx.vig}" oninput="chf('vig',this.value)"><span></span></label><div class="sw" style="margin-bottom:8px">${GR.map(([a,b])=>`<b style="background:linear-gradient(135deg,${a},${b})" onclick="setG('${a}','${b}')"></b>`).join('')}</div>`:`<label>Blend<select onchange="chs('blend',this.value)">${[['source-over','Normal'],['lighter','Lighter'],['screen','Screen']].map(([v,n])=>`<option value="${v}"${(l.blend||'source-over')===v?' selected':''}>${n}</option>`).join('')}</select></label>`)+``+
+`<label>ფერი 1<input type="color" value="${l.color}" oninput="chs('color',this.value)"></label><div class="sw" style="margin-bottom:8px">${PAL.map(c=>`<b style="background:${c}" onclick="setC('color','${c}')"></b>`).join('')}</div><label>ფერი 2<input type="color" value="${l.color2}" oninput="chs('color2',this.value)"></label><div class="sw" style="margin-bottom:8px">${PAL.map(c=>`<b style="background:${c}" onclick="setC('color2','${c}')"></b>`).join('')}</div>`+
+(l.type!=='bg'?`<h4>ქიფრეიმები (${l.kf.length})</h4><div class="row"><button class="p" onclick="addKf()">+ კადრი ${fmt(now())}</button><button onclick="clrKf()">გასუფთავება</button></div><p style="color:var(--mu)">კადრის შემდეგ X, Y, მასშტაბის, ბრუნვის და გამჭვირვალობის ცვლილება ამ წამზე ინახება და ანიმაცია თავისით იქმნება.</p>`:'')}
+else if(tab==='E'){p.innerHTML=[['glow','ნათება',0,1],['shake','ბიძგი ბასზე',0,1],['hue','ფერის ციკლი',0,5],['vig','ვინიეტა',0,1],['flash','აფეთქება',0,1]].map(([k,n,a,b])=>`<label>${n}<input type="range" min="${a}" max="${b}" step=".01" value="${fx[k]}" oninput="chf('${k}',this.value)"><span>${(+fx[k]).toFixed(2)}</span></label>`).join('')}
+else{p.innerHTML=`<h4>პრესეტები</h4><div class="row">${Object.keys(PRE).map(k=>`<button onclick="preset('${k}')">${k}</button>`).join('')}</div><h4>პროექტი</h4><div class="row"><input id="pname" placeholder="სახელი" value="პროექტი 1" style="flex:1"><button onclick="save()">შენახვა</button></div><div id="sv"></div><h4>შენახვა მოწყობილობაზე</h4><div class="row"><button onclick="savePng()">კადრი PNG</button><button onclick="saveFile()">პროექტი ფაილად</button><button onclick="$('#pf').click()">ფაილიდან გახსნა</button></div><h4>ექსპორტი</h4><div class="row"><button class="p" onclick="exportV()">ვიდეოს ექსპორტი (MP4)</button></div><p style="color:var(--mu)">ექსპორტი ჩაიწერს ვიდეოს რეალურ დროში, ამიტომ ჩანართი გახსნილი დატოვე. თუ ბრაუზერი MP4-ს ვერ აწერს, ფაილი WebM-ად შეინახება.</p>`;list()}
+p.querySelectorAll('label input[type=range]').forEach(i=>{const s=i.nextElementSibling;if(s&&s.tagName==='SPAN'&&!s.textContent)s.textContent=(+i.value).toFixed(2)})}
+document.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;ui()});
+
+/* presets */
+const PRE={
+'NCS Circle':()=>{mk('bg',{color:'#0a0a14',color2:'#1a0b3d',blur:8,shake:.6});mk('particles',{color:'#ffd166',color2:'#ff2d75',w:.9,h:.9,blend:'lighter'});mk('circle',{h:.6,w:.6,color:'#19e3ff',color2:'#ff2d75',mode:'out',blend:'lighter'});mk('logo',{h:.28,w:.28})},
+'Neon Pulse':()=>{mk('bg',{color:'#0d1b2a',color2:'#3a0ca3'});mk('bars',{y:.75,h:.45,w:.92});mk('wave',{y:.3,h:.25,w:.8,color:'#ffd166',color2:'#ff4f8b'})},
+'Minimal':()=>{mk('bg',{color:'#101018',color2:'#1c1c2e'});mk('wave',{y:.5,h:.35,w:.9,color:'#ffffff',color2:'#3fd0e0'})}};
+function preset(k){layers=[];PRE[k]();tab='L';ui();ticks()}
+
+/* storage */
+const db=()=>new Promise((r,j)=>{const q=indexedDB.open('wave',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+async function idb(m,k,v){const d=await db();return new Promise((r,j)=>{const s=d.transaction('p',m==='put'||m==='del'?'readwrite':'readonly').objectStore('p');const q=m==='get'?s.get(k):m==='put'?s.put(v,k):m==='del'?s.delete(k):s.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})}
+async function save(){try{const n=$('#pname').value||'პროექტი';await idb('put',n,{layers:layers.map(({_img,_p,...r})=>r),fx,uid,audio:audioBlob});toast('შენახულია');list()}catch(e){toast('შენახვა ვერ მოხერხდა')}}
+async function list(){try{const ks=await idb('keys');const e=$('#sv');if(e)e.innerHTML=ks.map(k=>`<div class="li"><span>${k}</span><span><button onclick="load('${k}')">გახსნა</button> <button onclick="rm('${k}')">✕</button></span></div>`).join('')}catch(e){}}
+async function load(k){try{const d=await idb('get',k);layers=d.layers;layers.forEach(l=>{if(l.src){l._img=new Image();l._img.src=l.src}});Object.assign(fx,d.fx);uid=d.uid;sel=layers.length?layers[layers.length-1].id:null;if(d.audio)setAudio(d.audio);$('#pname').value=k;toast('გაიხსნა');ticks()}catch(e){toast('გახსნა ვერ მოხერხდა')}}
+async function rm(k){await idb('del',k);list()}
+
+/* export */
+async function exportV(){if(exporting)return;if(!au.src)return toast('ჯერ აირჩიე მუსიკა');
+if(!window.MediaRecorder)return toast('ბრაუზერი ექსპორტს არ უჭერს მხარს');
+initAudio();await AC.resume();
+const vs=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>vs.addTrack(t));
+const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+const rec=new MediaRecorder(vs,{mimeType:mt,videoBitsPerSecond:6e6}),ch=[];
+rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+rec.onstop=()=>{exporting=null;au.onended=null;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:mt}));a.download='wave-studio.'+(mt.includes('mp4')?'mp4':'webm');a.click();toast('ექსპორტი დასრულდა')};
+au.onended=()=>rec.stop();exporting=rec;au.pause();au.currentTime=0;rec.start();au.play();toast('იწერება... არ დახურო ჩანართი')}
+
+const PAL=['#ff4f8b','#3fd0e0','#ffd166','#06d6a0','#8338ec','#ffffff','#ff7b00','#1a0b3d'];
+function setC(k,v){const l=cur();if(l){l[k]=v;ui()}}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+function savePng(){render();cv.toBlob(b=>{dl(b,'wave-frame.png');toast('PNG შენახულია')})}
+function saveFile(){dl(new Blob([JSON.stringify({layers:layers.map(({_img,_p,...r})=>r),fx,uid})],{type:'application/json'}),'wave-project.json');toast('ფაილი შენახულია')}
+$('#pf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{const d=JSON.parse(s);layers=d.layers;layers.forEach(l=>{if(l.src){l._img=new Image();l._img.src=l.src}});Object.assign(fx,d.fx);uid=d.uid;sel=layers.length?layers[layers.length-1].id:null;ui();ticks();toast('გაიხსნა')}).catch(()=>toast('ფაილი არასწორია'))};
+let drag=null;function mvTo(e){const l=cur(),r=cv.getBoundingClientRect();setP(l,'x',Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)));setP(l,'y',Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))}
+cv.onpointerdown=e=>{const l=cur();if(!l||l.type==='bg')return;cv.setPointerCapture(e.pointerId);drag=1;mvTo(e)};
+cv.onpointermove=e=>{if(drag)mvTo(e)};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null;if(tab==='I')ui()};
+const GR=[['#0a0a14','#1a0b3d'],['#000000','#16213e'],['#1b0a1f','#3a0ca3'],['#02111b','#064e3b'],['#1a0000','#4a0e2e']];
+function setG(a,b){const l=cur();if(l){l.color=a;l.color2=b;ui()}}
+function up(type){let l=layers.find(q=>q.type===type);if(!l){l=mk(type,type==='logo'?{h:.28,w:.28}:{color:'#0a0a14',color2:'#1a0b3d'});if(type==='bg')layers.unshift(layers.pop())}sel=l.id;imgPick(l)}
+const ARS=[[1280,720,'16:9'],[720,1280,'9:16'],[1000,1000,'1:1']];let ari=0;
+function cycAR(){ari=(ari+1)%3;const[a,b,n]=ARS[ari];setAR(a,b);$('#bAR').textContent='▭ '+n}
+function menu(k){const m=$('#mn');if(!m.hidden&&m.dataset.k===k){m.hidden=true;return}m.dataset.k=k;m.hidden=false;m.innerHTML=k==='P'?Object.keys(PRE).map(n=>`<button onclick="preset('${n}');$('#mn').hidden=true">${n}</button>`).join(''):`<button class="p" onclick="exportV();$('#mn').hidden=true">ვიდეო (MP4)</button><button onclick="savePng();$('#mn').hidden=true">კადრი PNG</button>`}
+addEventListener('click',e=>{if(!e.target.closest('#top'))$('#mn').hidden=true});
+function vis(id){const l=layers.find(q=>q.id===id);if(l){l.vis=l.vis===false;ui()}}
+preset('NCS Circle');ui();fit();loop();
+</script></body></html>
